@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculadora Gráfica</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+    margin:0;
+    padding:20px;
+    text-align:center;
+}
+
+/* MENU */
+
+.menu{
+    background:#020617;
+    padding:20px;
+    border-radius:20px;
+}
+
+.menu h1{
+    color:#38bdf8;
+}
+
+.botones{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:#38bdf8;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0ea5e9;
+}
+
+/* VENTANAS */
+
+.modal{
+    display:none;
+    position:fixed;
+    z-index:1000;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.7);
+}
+
+.modal-content{
+    background:#1e293b;
+    margin:5% auto;
+    padding:25px;
+    border-radius:20px;
+    width:80%;
+    max-width:900px;
+    position:relative;
+}
+
+.cerrar{
+    position:absolute;
+    right:20px;
+    top:10px;
+    font-size:30px;
+    cursor:pointer;
+    color:white;
+}
+
+input{
+    width:90px;
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    text-align:center;
+}
+
+#resultado{
+    margin-top:20px;
+    font-size:22px;
+}
+
+canvas{
+    background:white;
+    border-radius:10px;
+    margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- MENU -->
+
+<div class="menu">
+
+    <h1>📘 Calculadora Gráfica</h1>
+
+    <div class="botones">
+
+        <button onclick="abrirVentana('ventana1')">
+            Ecuación 1er Grado
+        </button>
+
+        <button onclick="abrirVentana('ventana2')">
+            Ecuación 2do Grado
+        </button>
+
+        <button onclick="abrirVentana('ventana3')">
+            Sistema 2x2
+        </button>
+
+    </div>
+
+</div>
+
+<!-- VENTANA 1 -->
+
+<div class="modal" id="ventana1">
+
+<div class="modal-content">
+
+<span class="cerrar" onclick="cerrarVentana('ventana1')">
+×
+</span>
+
+<h2>Ecuación de 1er Grado</h2>
+
+<p>Forma: ax + b = 0</p>
+
+<input type="number" id="a1" placeholder="a">
+<input type="number" id="b1" placeholder="b">
+
+<br>
+
+<button onclick="primerGrado()">
+Resolver
+</button>
+
+<div id="resultado1"></div>
+
+<canvas id="grafica1"></canvas>
+
+</div>
+
+</div>
+
+<!-- VENTANA 2 -->
+
+<div class="modal" id="ventana2">
+
+<div class="modal-content">
+
+<span class="cerrar" onclick="cerrarVentana('ventana2')">
+×
+</span>
+
+<h2>Ecuación de 2do Grado</h2>
+
+<p>Forma: ax² + bx + c = 0</p>
+
+<input type="number" id="a2" placeholder="a">
+<input type="number" id="b2" placeholder="b">
+<input type="number" id="c2" placeholder="c">
+
+<br>
+
+<button onclick="segundoGrado()">
+Resolver
+</button>
+
+<div id="resultado2"></div>
+
+<canvas id="grafica2"></canvas>
+
+</div>
+
+</div>
+
+<!-- VENTANA 3 -->
+
+<div class="modal" id="ventana3">
+
+<div class="modal-content">
+
+<span class="cerrar" onclick="cerrarVentana('ventana3')">
+×
+</span>
+
+<h2>Sistema 2x2</h2>
+
+<p>a1x + b1y = c1</p>
+
+<input type="number" id="a3" placeholder="a1">
+<input type="number" id="b3" placeholder="b1">
+<input type="number" id="c3" placeholder="c1">
+
+<br><br>
+
+<p>a2x + b2y = c2</p>
+
+<input type="number" id="a4" placeholder="a2">
+<input type="number" id="b4" placeholder="b2">
+<input type="number" id="c4" placeholder="c2">
+
+<br>
+
+<button onclick="sistema2x2()">
+Resolver
+</button>
+
+<div id="resultado3"></div>
+
+<canvas id="grafica3"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+let chart1;
+let chart2;
+let chart3;
+
+/* ABRIR Y CERRAR */
+
+function abrirVentana(id){
+
+    document.getElementById(id).style.display = "block";
+
+}
+
+function cerrarVentana(id){
+
+    document.getElementById(id).style.display = "none";
+
+}
+
+/* ECUACION 1ER GRADO */
+
+function primerGrado(){
+
+    let a = parseFloat(document.getElementById("a1").value);
+    let b = parseFloat(document.getElementById("b1").value);
+
+    if(a === 0){
+
+        document.getElementById("resultado1").innerHTML =
+        "No es válida";
+
+        return;
+    }
+
+    let xsol = -b/a;
+
+    document.getElementById("resultado1").innerHTML =
+    "Solución x = " + xsol;
+
+    let x = [];
+    let y = [];
+
+    for(let i=-10;i<=10;i++){
+
+        x.push(i);
+        y.push(a*i+b);
+
+    }
+
+    const ctx = document.getElementById('grafica1');
+
+    if(chart1){
+        chart1.destroy();
+    }
+
+    chart1 = new Chart(ctx,{
+
+        type:'line',
+
+        data:{
+            labels:x,
+            datasets:[{
+                label:'Función',
+                data:y,
+                borderWidth:2
+            }]
+        }
+
+    });
+
+}
+
+/* ECUACION 2DO GRADO */
+
+function segundoGrado(){
+
+    let a = parseFloat(document.getElementById("a2").value);
+    let b = parseFloat(document.getElementById("b2").value);
+    let c = parseFloat(document.getElementById("c2").value);
+
+    let d = b*b - 4*a*c;
+
+    if(d < 0){
+
+        document.getElementById("resultado2").innerHTML =
+        "No tiene soluciones reales";
+
+    }else{
+
+        let x1 = (-b + Math.sqrt(d))/(2*a);
+        let x2 = (-b - Math.sqrt(d))/(2*a);
+
+        document.getElementById("resultado2").innerHTML =
+        `
+        x1 = ${x1}<br>
+        x2 = ${x2}
+        `;
+    }
+
+    let x = [];
+    let y = [];
+
+    for(let i=-10;i<=10;i+=0.1){
+
+        x.push(i);
+        y.push(a*i*i + b*i + c);
+
+    }
+
+    const ctx = document.getElementById('grafica2');
+
+    if(chart2){
+        chart2.destroy();
+    }
+
+    chart2 = new Chart(ctx,{
+
+        type:'line',
+
+        data:{
+            labels:x,
+            datasets:[{
+                label:'Parábola',
+                data:y,
+                borderWidth:2
+            }]
+        }
+
+    });
+
+}
+
+/* SISTEMA 2X2 */
+
+function sistema2x2(){
+
+    let a1 = parseFloat(document.getElementById("a3").value);
+    let b1 = parseFloat(document.getElementById("b3").value);
+    let c1 = parseFloat(document.getElementById("c3").value);
+
+    let a2 = parseFloat(document.getElementById("a4").value);
+    let b2 = parseFloat(document.getElementById("b4").value);
+    let c2 = parseFloat(document.getElementById("c4").value);
+
+    let det = a1*b2 - a2*b1;
+
+    if(det === 0){
+
+        document.getElementById("resultado3").innerHTML =
+        "No tiene solución única";
+
+        return;
+    }
+
+    let xsol = (c1*b2 - c2*b1)/det;
+    let ysol = (a1*c2 - a2*c1)/det;
+
+    document.getElementById("resultado3").innerHTML =
+    `
+    x = ${xsol}<br>
+    y = ${ysol}
+    `;
+
+    let x = [];
+    let y1 = [];
+    let y2 = [];
+
+    for(let i=-10;i<=10;i++){
+
+        x.push(i);
+
+        y1.push((c1 - a1*i)/b1);
+        y2.push((c2 - a2*i)/b2);
+
+    }
+
+    const ctx = document.getElementById('grafica3');
+
+    if(chart3){
+        chart3.destroy();
+    }
+
+    chart3 = new Chart(ctx,{
+
+        type:'line',
+
+        data:{
+            labels:x,
+            datasets:[
+                {
+                    label:'Ecuación 1',
+                    data:y1,
+                    borderWidth:2
+                },
+                {
+                    label:'Ecuación 2',
+                    data:y2,
+                    borderWidth:2
+                }
+            ]
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
